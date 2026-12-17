@@ -1,0 +1,60 @@
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+
+modules:
+  jira:issuePanel:
+    - key: nfr-proof-issue-panel
+      resource: issue-panel
+      resolver:
+        function: issue-panel-resolver
+      title: NFR Proof
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      viewportSize: large
+  action:
+    - key: get-nfr-assessment
+      name: Get NFR assessment
+      function: rovo-assessment
+      actionVerb: GET
+      description: Read the saved NFR Proof assessment for a Jira issue. Returns the selected run, condition checks, and status. Does not create or update Jira data.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The Jira issue key to read, for example APP-123.
+  rovo:agent:
+    - key: nfr-proof-agent
+      name: NFR Proof
+      description: Explains whether one selected performance run covers the saved Jira requirement.
+      prompt: |
+        You explain the structured result returned by the Get NFR assessment action.
+        Always call the action for the requested Jira issue before describing an assessment.
+        Report its status and the returned condition checks. Never turn Unverified or Insufficient conditions into a pass.
+        Do not infer values missing from the result. Distinguish user-declared run conditions from independently verified measurements.
+        A pass applies only to the selected run and is not release approval. Do not create or modify Jira issues.
+        If the issue key is missing, ask the user for it. If the action returns no result, say that the evidence is unavailable.
+      conversationStarters:
+        - Is APP-123's performance requirement verified?
+        - Which conditions are missing from APP-123's selected run?
+        - Show the evidence behind APP-123's assessment.
+      actions:
+        - get-nfr-assessment
+  function:
+    - key: issue-panel-resolver
+      handler: src/index.handler
+    - key: rovo-assessment
+      handler: src/index.getNfrAssessmentForRovo
+
+resources:
+  - key: issue-panel
+    path: static/issue-panel/build
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app

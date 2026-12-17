@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Compare Jira performance requirements with one selected test run." />
+    <link rel="stylesheet" href="./src/app.css" />
+    <title>NFR Proof | Performance evidence</title>
+  </head>
+  <body>
+    <div id="app">
+      <main class="app-shell" aria-labelledby="screen-title">
+        <header class="topline">
+          <div>
+            <h1 id="screen-title">NFR Proof</h1>
+            <p class="lead">Performance evidence for Jira</p>
+          </div>
+          <p class="issue-context">Issue <strong id="issue-key">…</strong></p>
+        </header>
+
+        <p id="preview-note" class="notice" hidden>
+          Local preview. Jira storage, permissions, Rovo, and task creation are not connected.
+        </p>
+        <div id="alert-area" class="alert" role="status" aria-live="polite"></div>
+
+        <div id="loading" class="loading-block" aria-label="Loading NFR data">
+          <span class="skeleton skeleton-title"></span>
+          <span class="skeleton skeleton-row"></span>
+          <span class="skeleton skeleton-row"></span>
+        </div>
+
+        <section id="app-content" hidden>
+          <div class="tab-list" role="tablist" aria-label="NFR Proof sections">
+            <button class="tab" id="tab-assessment" type="button" role="tab" aria-selected="true" aria-controls="panel-assessment">Assessment</button>
+            <button class="tab" id="tab-requirement" type="button" role="tab" aria-selected="false" aria-controls="panel-requirement" tabindex="-1">Requirement</button>
+            <button class="tab" id="tab-runs" type="button" role="tab" aria-selected="false" aria-controls="panel-runs" tabindex="-1">Test runs</button>
+          </div>
+
+          <section class="tab-panel" id="panel-assessment" role="tabpanel" aria-labelledby="tab-assessment">
+            <div id="empty-state" class="empty-state" hidden>
+              <h2>No performance evidence yet</h2>
+              <p>Add an example requirement and sample runs to see the comparison flow.</p>
+              <button class="key key-primary" id="load-example" type="button">Load sample data</button>
+            </div>
+
+            <div id="assessment-content" hidden>
+              <div class="assessment-heading">
+                <div>
+                  <h2 id="status-heading">Unverified</h2>
+                  <p id="run-id-heading" class="reason"></p>
+                  <p id="status-reason" class="reason"></p>
+                </div>
+                <p id="metric-reading" class="metric-reading"></p>
+              </div>
+
+              <p id="sample-note" class="sample-note" hidden>Sample data. Values are illustrative and do not come from a live test.</p>
+              <div class="table-scroll" tabindex="0" aria-label="Scrollable requirement and evidence comparison">
+                <table class="comparison-table">
+                  <thead>
+                    <tr><th scope="col">Condition</th><th scope="col">Required</th><th scope="col">Selected run</th><th scope="col">Check</th></tr>
+                  </thead>
+                  <tbody id="comparison-body"></tbody>
+                </table>
+              </div>
+
+              <dl class="source-details" id="source-details"></dl>
+
+              <section class="history-section" aria-labelledby="history-heading">
+                <div class="section-heading">
+                  <div>
+                    <h3 id="history-heading">Assessment history</h3>
+                    <p>Each decision stays tied to its requirement revision and selected run.</p>
+                  </div>
+                </div>
+                <p id="history-empty" class="helper" hidden>No assessment snapshots have been saved yet.</p>
+                <div id="history-table-scroll" class="table-scroll" tabindex="0" aria-label="Scrollable assessment history" hidden>
+                  <table class="comparison-table history-table">
+                    <thead>
+                      <tr><th scope="col">Evaluated</th><th scope="col">Requirement</th><th scope="col">Run</th><th scope="col">Result</th><th scope="col">Evidence digest</th></tr>
+                    </thead>
+                    <tbody id="assessment-history-body"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="retest-section" aria-labelledby="retest-heading">
+                <div class="section-heading">
+                  <div>
+                    <h3 id="retest-heading">Retest task</h3>
+                    <p>Review the proposed task before it is created in Jira.</p>
+                  </div>
+                </div>
+                <form id="task-form" novalidate>
+                  <label for="task-summary">Summary</label>
+                  <input class="field" id="task-summary" name="summary" maxlength="255" required />
+                  <label for="task-description">Description</label>
+                  <textarea class="field" id="task-description" name="description" rows="7" maxlength="10000" required></textarea>
+                  <div class="action-row">
+                    <button class="key key-primary" id="create-task" type="submit">Create Jira task</button>
+                    <p id="task-hint" class="helper"></p>
+                  </div>
+                </form>
+              </section>
+              <div class="data-actions">
+                <button class="text-button" id="open-delete" type="button">Remove stored NFR data</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-requirement" role="tabpanel" aria-labelledby="tab-requirement" hidden>
+            <div class="section-heading">
+              <div>
+                <h2>Performance requirement</h2>
+                <p>Save the conditions a selected run must cover.</p>
+              </div>
+              <p id="revision-label" class="revision-label"></p>
+            </div>
+            <form id="requirement-form" novalidate>
+              <div class="field-grid">
+                <div class="field-group">
+                  <label for="endpoint">Endpoint</label>
+                  <input class="field" id="endpoint" name="endpoint" maxlength="120" autocomplete="off" required />
+                </div>
+                <div class="field-group">
+                  <label for="threshold">p95 threshold (ms)</label>
+                  <input class="field num" id="threshold" name="thresholdMs" type="number" min="0" step="any" inputmode="decimal" required />
+                </div>
+                <div class="field-group">
+                  <label for="environment">Environment</label>
+                  <input class="field" id="environment" name="environment" maxlength="80" autocomplete="off" required />
+                </div>
+                <div class="field-group">
+                  <label for="build">Build</label>
+                  <input class="field" id="build" name="build" maxlength="100" autocomplete="off" required />
+                </div>
+                <div class="field-group">
+                  <label for="configured-vus">Configured VUs</label>
+                  <input class="field num" id="configured-vus" name="configuredVUs" type="number" min="1" max="100000" step="1" inputmode="numeric" required />
+                </div>
+                <div class="field-group">
+                  <label for="duration">Steady duration (seconds)</label>
+                  <input class="field num" id="duration" name="durationSeconds" type="number" min="1" max="86400" step="1" inputmode="numeric" required />
+                </div>
+                <div class="field-group">
+                  <label for="min-samples">Minimum requests</label>
+                  <input class="field num" id="min-samples" name="minSamples" type="number" min="1" max="100000000" step="1" inputmode="numeric" required />
+                </div>
+                <div class="field-group">
+                  <label for="load-mode">Load mode</label>
+                  <select class="field" id="load-mode" name="loadMode">
+                    <option value="constant-vus">Constant VUs</option>
+                  </select>
+                </div>
+              </div>
+              <p class="helper">Metric: <code>http_req_duration.p95</code>. This MVP compares configured VUs and declared steady duration.</p>
+              <label class="approval" for="approved">
+                <input id="approved" name="approved" type="checkbox" />
+                <span>I reviewed this requirement and approve it for evaluation.</span>
+              </label>
+              <div class="action-row">
+                <button class="key key-primary" id="save-requirement" type="submit">Save requirement</button>
+                <p id="requirement-hint" class="helper"></p>
+              </div>
+            </form>
+          </section>
+
+          <section class="tab-panel" id="panel-runs" role="tabpanel" aria-labelledby="tab-runs" hidden>
+            <div class="section-heading">
+              <div>
+                <h2>Test runs</h2>
+                <p>Select one run. Values from separate runs are never combined.</p>
+              </div>
+            </div>
+            <div id="run-list"></div>
+            <form id="import-form" novalidate>
+              <div class="section-heading import-heading">
+                <div>
+                  <h3>Import k6 summary</h3>
+                  <p>Use an NFR Proof v1 JSON envelope with endpoint-tagged p95 and request count.</p>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="evidence-file">Choose JSON file</label>
+                <input class="file-field" id="evidence-file" name="evidenceFile" type="file" accept="application/json,.json" />
+              </div>
+              <div class="field-group">
+                <label for="evidence-json">Evidence JSON</label>
+                <textarea class="field code-field" id="evidence-json" name="evidenceJson" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+                <p class="helper">Maximum 100 KB. Conditions are user-declared; do not include raw request logs, tokens, cookies, or personal data.</p>
+              </div>
+              <div class="action-row">
+                <button class="key key-primary" id="import-evidence" type="submit">Import selected run</button>
+                <p id="import-hint" class="helper"></p>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section id="fatal-state" class="fatal-state" hidden aria-live="assertive">
+          <h2>Could not load this Jira issue</h2>
+          <p id="fatal-message"></p>
+          <button class="key key-primary" id="retry-load" type="button">Try again</button>
+        </section>
+      </main>
+
+      <dialog id="delete-dialog" aria-labelledby="delete-title">
+        <form method="dialog" class="dialog-content">
+          <h2 id="delete-title">Remove NFR data?</h2>
+          <p>This permanently removes the saved requirement and imported run metadata for this issue. Jira issues and original JSON files are not changed.</p>
+          <div class="action-row">
+            <button class="key key-primary" id="confirm-delete" type="button">Remove stored data</button>
+            <button class="key key-quiet" type="submit">Keep data</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

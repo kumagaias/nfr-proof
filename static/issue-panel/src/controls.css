@@ -1,0 +1,232 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt · controls: eight states · v2.0.0 */
+/* Hallmark · critique: keep every field and action on the shared app scale. */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.field-group {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin-bottom: var(--space-md);
+}
+
+label {
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.field {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-input);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  outline: 2px solid transparent;
+  outline-offset: -3px;
+  font-size: var(--text-md);
+}
+
+.field:hover {
+  background: var(--color-paper-2);
+}
+
+.field:focus-visible {
+  border-color: var(--color-ink-2);
+  outline-color: var(--color-focus);
+}
+
+.field:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+textarea.field {
+  min-height: 7rem;
+  padding-block: var(--space-sm);
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.code-field {
+  background: var(--color-graphite);
+  color: var(--color-graphite-ink);
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+}
+
+.code-field:hover {
+  background: var(--color-graphite-2);
+}
+
+.file-field {
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--color-ink);
+  font-size: var(--text-md);
+}
+
+.file-field:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.helper {
+  min-height: 1lh;
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+}
+
+.approval {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-height: 44px;
+  margin: var(--space-md) 0;
+  line-height: 1.4;
+}
+
+.approval input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.approval input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.key {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-rule-2);
+  border-radius: var(--radius-input);
+  background: var(--color-key-face);
+  color: var(--color-ink);
+  font: 500 var(--text-md)/1 var(--font-body);
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--color-key-edge);
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+.key::before {
+  position: absolute;
+  inset: -2px;
+  content: "";
+}
+
+.key:hover {
+  background: var(--color-paper-2);
+  transform: translateY(-1px);
+}
+
+.key:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.key-primary {
+  border-color: var(--color-accent-edge);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: 0 2px 0 var(--color-accent-edge);
+}
+
+.key-primary:hover {
+  background: var(--color-accent-deep);
+}
+
+.key:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.key-quiet {
+  background: transparent;
+  box-shadow: none;
+}
+
+.text-button {
+  min-height: 44px;
+  padding: 0 var(--space-xs);
+  border: 0;
+  background: transparent;
+  font: 500 var(--text-md)/1.3 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: var(--color-ink);
+}
+
+.action-row {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: var(--space-md);
+}
+
+.action-row .helper {
+  margin: 0;
+}
+
+.data-actions {
+  justify-content: flex-end;
+  margin-top: var(--space-lg);
+}
+
+.run-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.run-option strong {
+  display: block;
+  font-weight: 500;
+}
+
+.run-option p {
+  margin-top: var(--space-2xs);
+  color: var(--color-ink-2);
+}
+
+.run-option select {
+  min-width: 160px;
+}
+
+.import-heading {
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-rule-2);
+}
+
+@media (max-width: 40rem) {
+  .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .run-option {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
