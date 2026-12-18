@@ -61,7 +61,7 @@ const evidenceEnvelope = (overrides = {}) => ({
 test("normalizes a reviewed requirement and trims its text fields", () => {
   const saved = normalizeRequirement(requirementInput(), "NFR-42", 3);
 
-  assert.equal(saved.requirementId, "NFR-NFR-42");
+  assert.equal(saved.requirementId, "REQ-NFR-42");
   assert.equal(saved.revision, 3);
   assert.equal(saved.endpoint, "GET /orders");
   assert.equal(saved.environment, "staging");
@@ -121,4 +121,10 @@ test("rejects evidence for another issue and files over the size limit", () => {
     () => parseEvidenceJson(" ".repeat(MAX_EVIDENCE_BYTES + 1), "NFR-42"),
     /no larger than 100 KB/,
   );
+});
+
+test("treats a missing comparison condition as insufficient, not unverified", () => {
+  const result = evaluate(requirement(), run({ build: null }));
+
+  assert.equal(result.status, STATUS.INSUFFICIENT);
 });

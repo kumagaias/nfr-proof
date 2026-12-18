@@ -239,7 +239,7 @@ async function createTask(event) {
       summary: byId("task-summary").value,
       description: byId("task-description").value,
     });
-    showAlert(`Jira task ${created.key} created.`);
+    showAlert(created.existing ? `Jira task ${created.key} already exists for this evidence; no duplicate was created.` : `Jira task ${created.key} created.`);
   } catch (error) {
     showAlert(error?.message || "Jira could not create the retest task.", "error");
   } finally {

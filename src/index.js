@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import { asUser, route } from "@forge/api";
 import { kvs } from "@forge/kvs";
-import Resolver from "@forge/resolver";
+import ResolverImport from "@forge/resolver";
 import { exampleRecord } from "./core/examples.js";
 import { evaluate, normalizeRequirement, statusLabel, STATUS } from "./core/evaluate.js";
 import { parseEvidenceJson } from "./core/evidence.js";
 
+// Forge bundles this ESM package with CJS interop; unwrap a namespace-shaped default import.
+const Resolver = ResolverImport.default ?? ResolverImport;
 const resolver = new Resolver();
 const issueKeyPattern = /^[A-Z][A-Z0-9_]*-\d+$/;
 const MAX_ASSESSMENT_SNAPSHOTS = 250;
@@ -168,6 +170,8 @@ resolver.define("selectRun", ({ payload }) => traced("select-run", async () => {
   const runId = payload?.runId;
   if (!record.runs.some((run) => run.runId === runId)) throw new Error("That run is no longer available.");
   record.activeRunId = runId;
+  record.updatedAt = new Date().toISOString();
+  await kvs.set(recordKey(issueKey), record);
   return currentState(record);
 }));
 
@@ -211,6 +215,18 @@ resolver.define("createRetestIssue", ({ payload }) => traced("create-retest-issu
   if (!summary || summary.length > 255) throw new Error("Enter a task summary in 1–255 characters.");
   if (!description || description.length > 10000) throw new Error("Enter a task description in 1–10,000 characters.");
 
+  // Duplicate guard (spec 8): one task per requirement revision + selected evidence digest.
+  const stored = normalizeRecord(issueKey, await kvs.get(recordKey(issueKey)));
+  const run = stored.runs.find((item) => item.runId === stored.activeRunId);
+  const dedupeKey = `${stored.requirement?.revision ?? 0}:${run?.sha256 ?? "none"}`;
+  const prior = stored.retestTasks?.[dedupeKey];
+  if (prior?.key) return { key: prior.key, issueId: prior.issueId, existing: true };
+  if (prior?.pending) {
+    throw new Error("An earlier create attempt for this evidence did not finish. Check the Jira project for an existing retest task before creating another.");
+  }
+  stored.retestTasks = { ...stored.retestTasks, [dedupeKey]: { pending: true } };
+  await kvs.set(recordKey(issueKey), stored);
+
   const response = await asUser().requestJira(route`/rest/api/3/issue`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -224,9 +240,13 @@ resolver.define("createRetestIssue", ({ payload }) => traced("create-retest-issu
     }),
   });
   if (!response.ok) {
+    delete stored.retestTasks[dedupeKey];
+    await kvs.set(recordKey(issueKey), stored);
     throw new Error("Jira could not create the task. Check Create issues permission and whether Task is available in this project.");
   }
   const created = await response.json();
+  stored.retestTasks[dedupeKey] = { key: created.key, issueId: created.id };
+  await kvs.set(recordKey(issueKey), stored);
   return { key: created.key, issueId: created.id };
 }));
 
