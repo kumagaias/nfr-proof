@@ -32,7 +32,7 @@ export function normalizeRequirement(input, issueKey, revision = 1) {
   if (errors.length) throw new Error(errors[0]);
 
   return {
-    requirementId: `NFR-${issueKey}`,
+    requirementId: `REQ-${issueKey}`,
     revision,
     issueKey,
     metric: PERFORMANCE_METRIC,
@@ -88,12 +88,8 @@ export function evaluate(requirement, run) {
     compare("samples", requirement.minSamples, run.samples, "at-least"),
   ];
 
-  const missingCondition = checks.some((check) => check.result === "UNKNOWN");
-  if (missingCondition) {
-    return statusResult(STATUS.UNVERIFIED, checks, "One or more required comparison conditions are missing.");
-  }
-  if (checks.some((check) => check.result === "MISMATCH" || check.result === "SHORT")) {
-    return statusResult(STATUS.INSUFFICIENT, checks, "The selected run does not match every required test condition.");
+  if (checks.some((check) => ["UNKNOWN", "MISMATCH", "SHORT"].includes(check.result))) {
+    return statusResult(STATUS.INSUFFICIENT, checks, "The selected run does not verify every required test condition (mismatched, short, or missing).");
   }
 
   const metricCheck = compare("p95Ms", requirement.thresholdMs, run.metricMs, "at-least");

@@ -1,5 +1,5 @@
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  id: ari:cloud:ecosystem::app/9654d0d7-8c44-4c34-b6e7-f781b09bebb7
   runtime:
     name: nodejs24.x
     memoryMB: 256
@@ -45,9 +45,9 @@ modules:
         - get-nfr-assessment
   function:
     - key: issue-panel-resolver
-      handler: src/index.handler
+      handler: index.handler
     - key: rovo-assessment
-      handler: src/index.getNfrAssessmentForRovo
+      handler: index.getNfrAssessmentForRovo
 
 resources:
   - key: issue-panel

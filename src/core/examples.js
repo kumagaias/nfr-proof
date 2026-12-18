@@ -2,7 +2,7 @@ import { PERFORMANCE_METRIC } from "./evaluate.js";
 
 export function exampleRecord(issueKey, selectedCase = "insufficient") {
   const requirement = {
-    requirementId: `NFR-${issueKey}`,
+    requirementId: `REQ-${issueKey}`,
     revision: 1,
     issueKey,
     metric: PERFORMANCE_METRIC,

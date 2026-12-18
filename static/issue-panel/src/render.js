@@ -165,7 +165,7 @@ function renderRequirement(requirement) {
   byId("requirement-hint").textContent = value.example ? "Sample requirement. Review before using it." : "";
 }
 
-function renderRuns(runs, selectedRun) {
+function renderRuns(runs, selectedRun, onSelectRun) {
   const list = byId("run-list");
   list.replaceChildren();
   if (!runs.length) {
@@ -208,7 +208,7 @@ export function render(next, { localPreview, requirementDirty, onSelectRun }) {
   const run = next.selectedRun;
   const assessment = next.assessment;
   if (!requirementDirty) renderRequirement(requirement);
-  renderRuns(next.record.runs, run);
+  renderRuns(next.record.runs, run, onSelectRun);
   renderHistory(next.record.assessmentHistory ?? []);
   byId("empty-state").hidden = Boolean(requirement);
   byId("assessment-content").hidden = !requirement;
