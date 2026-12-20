@@ -39,6 +39,8 @@ export async function readRepositoryFile(payload) {
   const response = await fetch(url, { method: "GET", headers: { Accept: "text/plain" } });
   if (response.status === 404) throw new Error("That file was not found in a public GitHub repository.");
   if (!response.ok) throw new Error("GitHub could not return that file.");
+  const declared = Number.parseInt(response.headers?.get?.("content-length") ?? "", 10);
+  if (Number.isFinite(declared) && declared > MAX_FILE_BYTES) throw new Error("This file is larger than 200 KB. Choose a smaller file.");
   const body = await response.text();
   if (Buffer.byteLength(body, "utf8") > MAX_FILE_BYTES) throw new Error("This file is larger than 200 KB. Choose a smaller file.");
 
