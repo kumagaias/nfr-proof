@@ -26,6 +26,32 @@ modules:
           type: string
           required: true
           description: The Jira issue key to read, for example APP-123.
+    - key: read-repository-file
+      name: Read repository file
+      function: rovo-repo-file
+      actionVerb: GET
+      description: Read one file from a public GitHub repository, with line numbers and pattern-based hints about timeouts, retries, rate limits, pagination, caching and secret logging. Read-only.
+      inputs:
+        repository:
+          title: Repository
+          type: string
+          required: true
+          description: Public GitHub repository as owner/name, for example grafana/k6.
+        path:
+          title: File path
+          type: string
+          required: true
+          description: Path of the file inside the repository, for example src/index.js.
+        ref:
+          title: Branch or tag
+          type: string
+          required: false
+          description: Optional branch, tag or commit. Defaults to the default branch.
+        startLine:
+          title: Start line
+          type: string
+          required: false
+          description: Optional first line to show, for files longer than 300 lines.
   rovo:agent:
     - key: nfr-proof-agent
       name: NFR Proof
@@ -37,24 +63,45 @@ modules:
         Do not infer values missing from the result. Distinguish user-declared run conditions from independently verified measurements.
         A pass applies only to the selected run and is not release approval. Do not create or modify Jira issues.
         If the issue key is missing, ask the user for it. If the action returns no result, say that the evidence is unavailable.
+
+        Code review mode: when the user names a public GitHub repository and file together with a non-functional requirement
+        (for example timeouts, retries, rate limiting, pagination, caching, or not logging secrets), call the Read repository file action.
+        Judge only from the returned code and signals. For each requirement answer one of: Evidence found, Not found in this file, or Cannot tell.
+        Cite file path and line numbers exactly as returned, and quote at most one short line each. Never say a requirement is met or the system is
+        performant; say the code contains evidence for it. One file is not the whole repository, so say which file was read.
+        If the user asks about measured performance such as p95 or load, explain that code cannot show it and point to the selected k6 run instead.
       conversationStarters:
+        - Does grafana/k6 examples/http_get.js set a timeout or retry?
         - Is APP-123's performance requirement verified?
         - Which conditions are missing from APP-123's selected run?
         - Show the evidence behind APP-123's assessment.
       actions:
         - get-nfr-assessment
+        - read-repository-file
   function:
     - key: issue-panel-resolver
       handler: index.handler
     - key: rovo-assessment
       handler: index.getNfrAssessmentForRovo
+    - key: rovo-repo-file
+      handler: index.readRepositoryFileForRovo
 
 resources:
   - key: issue-panel
     path: static/issue-panel/build
 
 permissions:
+  external:
+    fetch:
+      backend:
+        - remote: github-raw
   scopes:
     - read:jira-work
     - write:jira-work
     - storage:app
+
+remotes:
+  - key: github-raw
+    baseUrl: https://raw.githubusercontent.com
+    operations:
+      - fetch

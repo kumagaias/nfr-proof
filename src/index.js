@@ -5,6 +5,7 @@ import ResolverImport from "@forge/resolver";
 import { exampleRecord } from "./core/examples.js";
 import { evaluate, normalizeRequirement, statusLabel, STATUS } from "./core/evaluate.js";
 import { parseEvidenceJson } from "./core/evidence.js";
+import { readRepositoryFile } from "./core/repoFile.js";
 
 // Forge bundles this ESM package with CJS interop; unwrap a namespace-shaped default import.
 const Resolver = ResolverImport.default ?? ResolverImport;
@@ -283,6 +284,10 @@ export async function getNfrAssessmentForRovo(payload) {
       note: "The result applies only to the selected run and is not release approval.",
     };
   });
+}
+
+export async function readRepositoryFileForRovo(payload) {
+  return traced("rovo-read-repository-file", () => readRepositoryFile(payload));
 }
 
 export const handler = resolver.getDefinitions();
