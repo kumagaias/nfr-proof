@@ -21,3 +21,7 @@
 ## 1Password Environments
 
 - NFR Proof Environment: `nfr-proof` (ID: `zfdbl4e4w3mvyzmmlynr7toa44`). It contains `ATLASSIAN_API_TOKEN`; never record the secret value here.
+
+## After judging
+
+- Wind down with the `close-nfr-proof` skill (`.claude/skills/close-nfr-proof/SKILL.md`): stop sharing, uninstall production and development, and check that nothing paid remains. Run it only when the user asks.
